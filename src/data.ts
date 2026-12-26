@@ -9,6 +9,7 @@ export const services: [string, string][] = [
 ];
 // ضع صورك في public/ واكتب أسماءها في images: [صغيرة فوق، صغيرة تحت، كبيرة]
 export const projects = [
+  { name: 'VET Platform', tag: 'Educational', url: 'https://m66312267-code.github.io/ALMAHS/', images: ['vet1.jpg', 'vet2.jpg', 'vet3.jpg'] },
   { name: 'Ebda3 Platform', tag: 'Educational', url: 'https://alshehab-bice.vercel.app/', images: ['p1a.jpg', 'p1b.jpg', 'p1c.jpg'] },
   { name: 'Birthday Surprise', tag: 'Personal', url: '', images: ['p2a.jpg', 'p2b.jpg', 'p2c.jpg'] },
   { name: 'Rose Garden', tag: 'Personal', url: '', images: ['p3a.jpg', 'p3b.jpg', 'p3c.jpg'] },

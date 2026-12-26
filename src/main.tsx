@@ -79,27 +79,33 @@ const Services = () => (
   </section>
 );
 
-const Shot = ({ src, h }: { src: string; h?: string }) => (
-  <div className={'overflow-hidden bg-gradient-to-br from-[#1d2430] to-[#3a2148] min-h-0 ' + R} style={{ height: h || '100%' }}>
-    <img src={src} alt="" className="w-full h-full object-cover" onError={e => (e.currentTarget.style.display = 'none')} />
+const Shot = ({ src, c }: { src: string; c: string }) => (
+  <div className={'overflow-hidden bg-gradient-to-br from-[#1d2430] to-[#3a2148] min-h-0 rounded-2xl md:rounded-[50px] ' + c}>
+    <img src={src} alt="" loading="lazy" className="w-full h-full object-cover" onError={e => (e.currentTarget.style.display = 'none')} />
   </div>
 );
 function Card({ p, i }: { p: typeof projects[number]; i: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 1 - (projects.length - 1 - i) * 0.03]);
+  const wide = window.innerWidth >= 768;
+  const scale = useTransform(scrollYProgress, [0, 1], [1, wide ? 1 - (projects.length - 1 - i) * 0.03 : 1]);
   return (
-    <div ref={ref} className="h-[85vh]">
-      <motion.article style={{ scale, top: `calc(6rem + ${i * 28}px)` }} className={'sticky border-2 border-[#D7E2EA] bg-[#0C0C0C] p-4 sm:p-6 md:p-8 text-[#D7E2EA] ' + R}>
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-          <span className="font-black leading-none" style={num}>0{i + 1}</span>
-          <span className="uppercase font-light">{p.tag}</span>
-          <h3 className="uppercase font-medium text-lg md:text-3xl">{p.name}</h3>
-          {p.url && <a href={p.url} target="_blank" rel="noopener" className="rounded-full border-2 border-[#D7E2EA] uppercase tracking-widest font-medium px-8 py-3 sm:px-10 sm:py-3.5 text-sm sm:text-base hover:bg-[#D7E2EA]/10">Live Project</a>}
+    <div ref={ref} className="mb-6 md:mb-0 md:h-[85vh]">
+      <motion.article style={{ scale, top: `calc(6rem + ${i * 28}px)` }} className="md:sticky border-2 border-[#D7E2EA] bg-[#0C0C0C] p-4 md:p-8 text-[#D7E2EA] rounded-[28px] md:rounded-[60px]">
+        <div className="flex flex-wrap items-center justify-between gap-3 md:gap-4 mb-4">
+          <span className="font-black leading-none text-5xl md:text-[clamp(3rem,8vw,120px)]">0{i + 1}</span>
+          <div className="flex-1 flex flex-col md:flex-row md:items-center md:justify-around gap-1 text-right md:text-center">
+            <h3 className="uppercase font-medium text-xl md:text-3xl md:order-2">{p.name}</h3>
+            <span className="uppercase font-light text-sm md:text-base opacity-70">{p.tag}</span>
+          </div>
+          {p.url && <a href={p.url} target="_blank" rel="noopener" className="w-full md:w-auto text-center rounded-full border-2 border-[#D7E2EA] uppercase tracking-widest font-medium px-8 py-3 text-sm md:text-base hover:bg-[#D7E2EA]/10">Live Project</a>}
         </div>
-        <div className="grid grid-cols-[2fr_3fr] gap-3">
-          <div className="flex flex-col gap-3"><Shot src={p.images[0]} h="clamp(130px,16vw,230px)" /><Shot src={p.images[1]} h="clamp(160px,22vw,340px)" /></div>
-          <Shot src={p.images[2]} />
+        <div className="grid grid-cols-2 md:grid-cols-[2fr_3fr] gap-2 md:gap-3">
+          <div className="contents md:flex md:flex-col md:gap-3">
+            <Shot src={p.images[0]} c="aspect-[4/3] md:aspect-auto md:h-[clamp(130px,14vw,210px)]" />
+            <Shot src={p.images[1]} c="aspect-[4/3] md:aspect-auto md:h-[clamp(160px,19vw,290px)]" />
+          </div>
+          <Shot src={p.images[2]} c="order-first col-span-2 md:order-none md:col-span-1 aspect-[16/10] md:aspect-auto" />
         </div>
       </motion.article>
     </div>

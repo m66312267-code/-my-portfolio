@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { FadeIn, ContactButton, Magnet, AnimatedText } from './ui';
 import { about, services, projects, marquee } from './data';
 import './index.css';
@@ -29,18 +29,15 @@ const Hero = () => (
 
 function Marquee() {
   const ref = useRef<HTMLElement>(null);
-  const [o, set] = useState(0);
-  useEffect(() => {
-    const f = () => set((window.scrollY - ref.current!.offsetTop + window.innerHeight) * 0.3);
-    f(); window.addEventListener('scroll', f, { passive: true });
-    return () => window.removeEventListener('scroll', f);
-  }, []);
+  const { scrollY } = useScroll();
+  const x = useTransform(scrollY, v => ref.current ? (v - ref.current.offsetTop + window.innerHeight) * 0.3 - 200 : 0);
+  const reverse = useTransform(x, v => -v);
   return (
     <section ref={ref} className="pt-24 sm:pt-32 md:pt-40 pb-10 flex flex-col gap-3 overflow-hidden">
       {[marquee.slice(0, 11), marquee.slice(11)].map((row, r) => (
-        <div key={r} className="flex gap-3 justify-center" style={{ transform: `translateX(${r ? -(o - 200) : o - 200}px)`, willChange: 'transform' }}>
-          {[...row, ...row, ...row].map((s, i) => <img key={i} src={s} alt="" loading="lazy" className="w-[420px] h-[270px] shrink-0 rounded-2xl object-cover" />)}
-        </div>
+        <motion.div key={r} className="flex gap-3 justify-center" style={{ x: r ? reverse : x }}>
+          {[...row, ...row, ...row].map((s, i) => <img key={i} src={s} alt="" loading="lazy" decoding="async" className="w-[280px] h-[180px] md:w-[420px] md:h-[270px] shrink-0 rounded-2xl object-cover" />)}
+        </motion.div>
       ))}
     </section>
   );
@@ -86,12 +83,14 @@ const Shot = ({ src, c }: { src: string; c: string }) => (
 );
 function Card({ p, i }: { p: typeof projects[number]; i: number }) {
   const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', '85vh start'] });
   const wide = window.innerWidth >= 768;
   const scale = useTransform(scrollYProgress, [0, 1], [1, wide ? 1 - (projects.length - 1 - i) * 0.03 : 1]);
   return (
-    <div ref={ref} className="mb-6 md:mb-0 md:h-[85vh]">
-      <motion.article style={{ scale, top: `calc(6rem + ${i * 28}px)` }} className="md:sticky border-2 border-[#D7E2EA] bg-[#0C0C0C] p-4 md:p-8 text-[#D7E2EA] rounded-[28px] md:rounded-[60px]">
+    <>
+    <div ref={ref} />
+    <div className="mb-6 md:mb-0 md:h-[85vh] md:sticky md:top-24">
+      <motion.article style={{ scale, top: i * 28 }} className="relative border-2 border-[#D7E2EA] bg-[#0C0C0C] p-4 md:p-8 text-[#D7E2EA] rounded-[28px] md:rounded-[60px]">
         <div className="flex flex-wrap items-center justify-between gap-3 md:gap-4 mb-4">
           <span className="font-black leading-none text-5xl md:text-[clamp(3rem,8vw,120px)]">0{i + 1}</span>
           <div className="flex-1 flex flex-col md:flex-row md:items-center md:justify-around gap-1 text-right md:text-center">
@@ -109,6 +108,7 @@ function Card({ p, i }: { p: typeof projects[number]; i: number }) {
         </div>
       </motion.article>
     </div>
+    </>
   );
 }
 
